@@ -1570,8 +1570,8 @@ def auto_sync_with_github(push_changes: bool = False) -> str:
 
         SYNC_STATE["last_sync"] = time.strftime("%H:%M:%S")
         SYNC_STATE["message"] = (
-            f"✅ Les 62 vidéos créées sont synchronisées sur ton GitHub ({GH_REPO} • {GH_BRANCH}) "
-            f"[{SYNC_STATE['last_sync']}]"
+            f"✅ Les {len(CREATED_VIDEOS_MANIFEST)} vidéos créées sont synchronisées sur ton GitHub "
+            f"({GH_REPO} • {GH_BRANCH}) [{SYNC_STATE['last_sync']}]"
         )
         return SYNC_STATE["message"]
     except Exception as e:
