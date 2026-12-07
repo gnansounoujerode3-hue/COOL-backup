@@ -44,3 +44,37 @@ le loudness avant de rendre, donc un nouveau découpage reste calibré à −14 
   gain de détail. Pour du 1080p net, il faut filmer ou exporter en 1080×1920.
 - Le bruit de fond urbain est atténué, pas supprimé (pas de modèle de séparation de sources ici).
 - Le texte anglais n'apparaît qu'à la fin : le nettoyage ne touche que la fin du montage.
+
+---
+
+# Version motion — `montage-motion-9x16.mp4`
+
+26,48 s · 1080×1920 · 25 fps · **19,47 Mo** · −14 LUFS / −1,4 dBTP
+
+Inspirée des références du dépôt (`REFERENCE 6.mp4`, `reference 7/8/9/11.mp4`) : c'est la
+même construction qu'elles — visage plein cadre, une ligne de sous-titre mot à mot dont le
+mot-clé change de couleur, et un mouvement de caméra qui ne s'arrête jamais.
+
+| Élément | Réglage |
+|---|---|
+| Sous-titres | 3 mots max, 16 caractères max, une seule ligne, bas de buste (y≈1332) |
+| Couleur | mot-clé en **ambre** (`#FFC24B`), reste en blanc ; contour noir 9 px + ombre |
+| Entrée | montée de 26 px + échelle élastique sur 0,17 s à chaque page |
+| Synchronisation | le mot passe en ambre pendant qu'il est prononcé (timestamps Whisper) |
+| Zooms | alternance **push / pull** d'un plan à l'autre : +10 %, +14 %→−13 %, +9 %, −8 %, +11 % |
+| Punch | +3,5 % de zoom pendant 0,32 s à chaque coupe, pour marquer le rythme |
+| Badges | « 01 » / « 02 » quand elle annonce l'erreur et le conseil, apparition élastique 1,5 s |
+| Texte anglais | retiré par `delogo` dans le dernier plan (mêmes zones que le montage propre) |
+| Image | 1080×1920 lanczos, accentuation 55 %, grain fin, chaleur légère |
+| Son | identique au montage propre (−14 LUFS, −1,4 dBTP) |
+
+Le texte affiché est la transcription réelle, corrigée à la main : les bruits de
+transcription (« thym », « amin », le « A » final) sont retirés, « d » + « 'être » recollés
+en « d'être ». **Rien d'autre n'est ajouté** : pas de musique, pas de carton, pas de titre.
+
+```bash
+python3 whatsapp-rush-edit/motion_edit.py
+```
+
+Pour changer le rythme : `SHOT_ZOOM` (le sens des zooms par plan), `PUNCH` (le punch de
+coupe), `SPACE`/taille de police dans `draw_captions`, `KEYWORDS` (les mots en ambre).

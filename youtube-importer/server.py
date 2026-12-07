@@ -310,6 +310,13 @@ CREATED_VIDEOS_MANIFEST = [
     },
     {
         "group": "motion_films",
+        "title": "Montage rush — Vendre en ligne · version MOTION (9:16 · sous-titres mot à mot + zooms)",
+        "path": "whatsapp-rush-edit/montage-motion-9x16.mp4",
+        "aspect": "9/16",
+        "default_mb": 19.47,
+    },
+    {
+        "group": "motion_films",
         "title": "Montage rush — Vendre en ligne : les 2 erreurs qui coûtent des clients (9:16 · voix FR)",
         "path": "whatsapp-rush-edit/montage-propre-9x16.mp4",
         "aspect": "9/16",
