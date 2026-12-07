@@ -28,10 +28,14 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import motion_design as md
+import ref2_style as r2
+import os
+
+STYLE = os.environ.get("STYLE", "design")   # design | ref2
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parent / "WhatsApp Video 2026-12-07 at 5.32.22 PM.mp4"
-OUT = ROOT / "montage-motion-design-9x16.mp4"
+OUT = ROOT / ("montage-ref2-9x16.mp4" if STYLE == "ref2" else "montage-motion-design-9x16.mp4")
 AUDIO_TMP = Path("/tmp/wb_motion_audio.wav")
 
 FFMPEG = "/tmp/bin/ffmpeg" if Path("/tmp/bin/ffmpeg").exists() else "ffmpeg"
@@ -59,6 +63,8 @@ TOTAL = _acc
 
 # --- mot de mouvement par plan --------------------------------------------
 # (zoom de départ, zoom d'arrivée) — alternance push / pull comme les références
+CY_RATIO = 0.455
+
 SHOT_ZOOM = [
     (1.00, 1.10),   # 1 · push lent
     (1.02, 1.16),   # 2 · push franc (relance)
@@ -252,6 +258,14 @@ def font(size: int) -> ImageFont.FreeTypeFont:
 
 def draw_captions(frame: Image.Image, t_out: float, pages: list[Page]) -> Image.Image:
     """Sous-titre mot à mot sur une couche RGBA, puis composition."""
+    if STYLE == "ref2":
+        if r2.card_at(t_out):
+            return frame
+        for p in pages:
+            if p.t0 - 0.02 <= t_out <= p.t1:
+                return r2.draw_subtitle(frame, [w.text for w in p.words], t_out, p.t0, p.t1)
+        return frame
+
     if md.is_card(t_out):
         return frame          # le carton porte le message, pas de doublon en bas
     page = None
@@ -371,14 +385,18 @@ def render_video(pages: list[Page]) -> None:
 
             z = zoom_at(t_out)
             cw, ch = SRC_W / z, SRC_H / z
-            cx, cy = SRC_W / 2, SRC_H * 0.435
+            cx, cy = SRC_W / 2, SRC_H * CY_RATIO
             x0 = min(max(0.0, cx - cw / 2), SRC_W - cw)
             y0 = min(max(0.0, cy - ch / 2), SRC_H - ch)
             crop = Image.fromarray(img).crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch)))
             big = crop.resize((OUT_W, OUT_H), Image.BILINEAR).filter(ImageFilterUnsharp())
             frame = Image.fromarray(grade(np.asarray(big), grains[done % len(grains)]))
-            frame = draw_captions(frame, t_out, pages)
-            frame, _ = md.apply(frame, t_out)
+            if STYLE == "ref2":
+                frame = r2.composite_card(frame, t_out)
+                frame = draw_captions(frame, t_out, pages)
+            else:
+                frame = draw_captions(frame, t_out, pages)
+                frame, _ = md.apply(frame, t_out)
             raw.stdin.write(frame.tobytes())
             done += 1
         decode.stdout.close()

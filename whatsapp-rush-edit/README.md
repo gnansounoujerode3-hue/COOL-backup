@@ -108,3 +108,49 @@ Réglages : `STICKERS` (minutage, type, position) et `CARDS` (minutage, type) en
 ```bash
 python3 whatsapp-rush-edit/motion_edit.py   # produit montage-motion-design-9x16.mp4
 ```
+
+---
+
+# Version « reference (2) » — `montage-ref2-9x16.mp4`
+
+26,48 s · 1080×1920 · 25 fps · **20,28 Mo** · −14 LUFS / −1,4 dBTP
+
+Reproduction du style de `reference (2).mp4` (repéré image par image), à la française.
+
+## Sous-titres (sur les plans visage)
+
+Trois couches empilées, exactement comme la référence :
+
+1. **petite ligne** au-dessus, Inter Medium 40, blanc cassé avec un contour noir léger ;
+2. **mot fort** en Inter ExtraBold ~108 px, blanc, posé sur un **carton rouge** (#C1121C)
+   qui se déploie horizontalement (0,16 s) puis révèle le texte ;
+3. **mot en script** en dessous, Dancing Script Bold 104 px, légèrement incliné ;
+
+Le bloc entier est incliné de −1,2°, comme la référence, et son carton rouge est calé à
+y = 1122 px (58 % de la hauteur) pour ne jamais passer devant la bouche.
+
+## Cartons papier (plein cadre)
+
+Fond papier blanc grainé + **quadrillage fin** qui apparaît en 0,30 s, transition en
+**fondu croisé** (jamais de noir).
+
+| Carton | Moment | Contenu |
+|---|---|---|
+| 01 | 6,80 → 7,80 s | « l'erreur n° » / **01** en relief rouge / « à ne pas faire » |
+| 02 | 13,80 → 14,80 s | « le conseil n° » / **02** / « à appliquer tout de suite » |
+| problème | 20,95 → 21,95 s | « montre » / **LE PROBLÈME** sur carton / « que tu résous » |
+| avantages | 22,35 → 23,35 s | « puis » / **LES AVANTAGES** / « de ton offre » |
+| gain | 25,30 → 26,42 s | « et enfin » / **LE GAIN** / « pour ton client » |
+
+Le grand chiffre est un dégradé rouge à trois arrêts avec reflet et ombre, comme le « 10K »
+de la référence ; les mots sur carton reprennent le principe du « $15,000 ».
+
+## Polices
+
+`fonts/` : Anton (chiffres géants), Inter Medium/Bold/ExtraBold (texte et cartons),
+Dancing Script Bold (script). Récupérées depuis npm (`@expo-google-fonts/*`), donc
+disponibles hors ligne et versionnées avec le projet.
+
+```bash
+STYLE=ref2 python3 whatsapp-rush-edit/motion_edit.py
+```
