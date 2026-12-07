@@ -27,9 +27,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+import motion_design as md
+
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parent / "WhatsApp Video 2026-12-07 at 5.32.22 PM.mp4"
-OUT = ROOT / "montage-motion-9x16.mp4"
+OUT = ROOT / "montage-motion-design-9x16.mp4"
 AUDIO_TMP = Path("/tmp/wb_motion_audio.wav")
 
 FFMPEG = "/tmp/bin/ffmpeg" if Path("/tmp/bin/ffmpeg").exists() else "ffmpeg"
@@ -250,6 +252,8 @@ def font(size: int) -> ImageFont.FreeTypeFont:
 
 def draw_captions(frame: Image.Image, t_out: float, pages: list[Page]) -> Image.Image:
     """Sous-titre mot à mot sur une couche RGBA, puis composition."""
+    if md.is_card(t_out):
+        return frame          # le carton porte le message, pas de doublon en bas
     page = None
     for p in pages:
         if p.t0 - 0.02 <= t_out <= p.t1:
@@ -374,6 +378,7 @@ def render_video(pages: list[Page]) -> None:
             big = crop.resize((OUT_W, OUT_H), Image.BILINEAR).filter(ImageFilterUnsharp())
             frame = Image.fromarray(grade(np.asarray(big), grains[done % len(grains)]))
             frame = draw_captions(frame, t_out, pages)
+            frame, _ = md.apply(frame, t_out)
             raw.stdin.write(frame.tobytes())
             done += 1
         decode.stdout.close()

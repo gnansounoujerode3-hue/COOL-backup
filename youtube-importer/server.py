@@ -310,6 +310,13 @@ CREATED_VIDEOS_MANIFEST = [
     },
     {
         "group": "motion_films",
+        "title": "Montage rush — Vendre en ligne · version MOTION DESIGN (9:16 · cartons animés + pictos + zooms)",
+        "path": "whatsapp-rush-edit/montage-motion-design-9x16.mp4",
+        "aspect": "9/16",
+        "default_mb": 18.58,
+    },
+    {
+        "group": "motion_films",
         "title": "Montage rush — Vendre en ligne · version MOTION (9:16 · sous-titres mot à mot + zooms)",
         "path": "whatsapp-rush-edit/montage-motion-9x16.mp4",
         "aspect": "9/16",

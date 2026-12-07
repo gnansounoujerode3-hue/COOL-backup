@@ -78,3 +78,33 @@ python3 whatsapp-rush-edit/motion_edit.py
 
 Pour changer le rythme : `SHOT_ZOOM` (le sens des zooms par plan), `PUNCH` (le punch de
 coupe), `SPACE`/taille de police dans `draw_captions`, `KEYWORDS` (les mots en ambre).
+
+---
+
+# Version motion design — `montage-motion-design-9x16.mp4`
+
+26,48 s · 1080×1920 · 25 fps · **18,58 Mo** · −14 LUFS / −1,4 dBTP
+
+C'est la version précédente **plus une couche de motion design** dessinée à la volée
+(Pillow, donc aucun asset à télécharger) :
+
+| Élément | Quand | Détail |
+|---|---|---|
+| Carton **01** | 6,86 → 7,78 s | fond bleu nuit, anneau qui se trace, « 01 » qui surgit, croix qui se dessine, libellé ERREUR |
+| Carton **02** | 13,86 → 14,78 s | même grammaire, coche tracée, libellé CONSEIL |
+| Carton **liste** | 22,36 → 23,34 s | « TON OFFRE » + 3 lignes cochées qui glissent (problème / avantages / gain) |
+| Carton **gain** | 24,86 → 25,88 s | barres qui montent, flèche tracée, « GAGNÉ » |
+| Pictos | 8 passages | étiquette-prix, globe, onde, panier, point d'interrogation, bouclier, étoiles (sur « confiance ») |
+| Entrées | chaque carton | montée de 90 px + fondu 0,16 s ; sortie symétrique |
+| Fondus | chaque picto | scale élastique 0,22 s, léger flottement, fondu de sortie |
+
+Règles respectées : **un seul point focal par écran** (méthodologie `MOTION-DESIGN.md`),
+pas de sous-titre en bas quand un carton occupe l'écran (pas de doublon), aucun chiffre
+inventé (le carton « gain » ne porte que « GAGNÉ »).
+
+Réglages : `STICKERS` (minutage, type, position) et `CARDS` (minutage, type) en tête de
+`motion_design.py`.
+
+```bash
+python3 whatsapp-rush-edit/motion_edit.py   # produit montage-motion-design-9x16.mp4
+```
