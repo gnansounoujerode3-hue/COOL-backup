@@ -310,6 +310,13 @@ CREATED_VIDEOS_MANIFEST = [
     },
     {
         "group": "motion_films",
+        "title": "Montage rush — Vendre en ligne : les 2 erreurs qui coûtent des clients (9:16 · voix FR)",
+        "path": "whatsapp-rush-edit/montage-propre-9x16.mp4",
+        "aspect": "9/16",
+        "default_mb": 12.63,
+    },
+    {
+        "group": "motion_films",
         "title": "Clipping — Être intelligente en 2026 · extrait 01 (9:16 · sous-titres mot à mot)",
         "path": "clipping-studio/clips/clip-01-9s-9x16.mp4",
         "aspect": "9/16",
