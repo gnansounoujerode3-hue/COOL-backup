@@ -210,23 +210,53 @@ class Card:
     below: str = ""
 
 
+# Chaque carton est calé sur l'horodatage réel du mot qu'il illustre.
+# (mot déclencheur, occurrence, temps de sortie mesuré sur la transcription)
+SYNC = {
+    "vendre": 0.78,          # « Tu veux vendre… »
+    "internet": 1.32,        # « …sur internet… »
+    "erreur": 6.35,          # « Première chose » (début du 1er conseil)
+    "présenter": 8.55,       # « …de simplement présenter ton produit »
+    "problème": 10.77,       # « Montre plutôt le problème… »
+    "résoudre": 12.01,       # « …qu'il permet de résoudre »
+    "preuves": 14.99,        # « …avec des preuves »
+    "témoignages": 15.70,    # « des témoignages… »
+    "résultats": 16.78,      # « …et des résultats concrets »
+    "confiance": 17.96,      # « La confiance fait vendre »
+    "régulier": 20.78,       # « …soit régulier… »
+    "communication": 21.84,  # « …dans ta communication »
+    "clientèle": 25.08,      # « …une clientèle fidèle »
+    "fidèle": 25.64,
+}
+
+# Chaque carton démarre UNE image avant le mot qu'il illustre (jamais avant).
 CARDS = [
-    Card(0.35, 1.75, "hook", "TU VEUX VENDRE ?", "sur internet", "sans clients, rien ne se passe"),
-    Card(6.45, 7.75, "number", "01", "première chose", "arrête de présenter"),
-    Card(8.55, 9.55, "strike", "PRÉSENTER", "arrête de", "montre autre chose"),
-    Card(9.85, 10.95, "arrow", "PROBLÈME", "montre plutôt le", "que ton produit résout"),
-    Card(12.65, 13.85, "check", "PREUVES", "rassure avec des", "témoignages et résultats"),
-    Card(15.65, 16.75, "bubbles", "TÉMOIGNAGES", "des preuves", "et des résultats concrets"),
-    Card(17.95, 19.05, "shield", "CONFIANCE", "la", "fait vendre"),
-    Card(19.55, 20.75, "calendar", "RÉGULARITÉ", "sois régulier dans", "ta communication"),
-    Card(22.50, 24.20, "outro", "CLIENTÈLE", "c'est comme ça que tu construis", "fidèle"),
+    Card(0.12, 2.95, "hook", "TU VEUX VENDRE ?", "sur internet", "pas de clients"),
+    Card(SYNC["erreur"] - 0.06, 8.30, "number", "01", "première chose", "arrête de présenter"),
+    Card(8.50, 9.62, "strike", "PRÉSENTER", "arrête de simplement", "montre autre chose"),
+    Card(SYNC["problème"] - 0.06, 12.50, "arrow", "PROBLÈME",
+         "montre plutôt le", "que ton produit résout"),
+    Card(SYNC["preuves"] - 0.06, 17.40, "proof", "PREUVES",
+         "rassure avec", "témoignages + résultats"),
+    Card(SYNC["confiance"] - 0.06, 19.72, "shield", "CONFIANCE", "la", "fait vendre"),
+    Card(SYNC["régulier"] - 0.06, 22.16, "calendar", "RÉGULARITÉ",
+         "sois régulier dans", "ta communication"),
+    Card(SYNC["clientèle"] - 0.18, TOTAL - 0.10, "outro", "CLIENTÈLE",
+         "c'est comme ça que tu construis", "fidèle"),
 ]
-CARD_FADE = 0.22
+CARD_FADE = 0.16
 
 
 def card_at(t: float) -> Card | None:
     for c in CARDS:
         if c.t0 <= t <= c.t1:
+            return c
+    return None
+
+
+def next_card(t: float) -> Card | None:
+    for c in CARDS:
+        if c.t0 > t:
             return c
     return None
 
@@ -281,7 +311,7 @@ def _word_bar(img: Image.Image, text: str, cy: float, size: int, local: float,
     base.alpha_composite(sh, (bx + 8, by + 16))
     base.alpha_composite(bar, (bx, by))
     img = base.convert("RGB")
-    ta = out_cubic((local - appear - 0.09) / 0.14)
+    ta = out_cubic((local - appear) / 0.12)
     if ta > 0:
         d = ImageDraw.Draw(img)
         tx = (W - probe.textlength(text, font=f)) / 2
@@ -311,30 +341,25 @@ def card_frame(card: Card, local: float) -> Image.Image:
     cy = H * 0.50
 
     if card.kind == "hook":
+        # titre sur « vendre » (0,78), mention sur « internet » (1,32)
         img = _label(img, "VENDRE EN LIGNE", H * 0.30, 40, (60, 60, 64),
-                     out_cubic((local - 0.02) / 0.2))
-        img = _word_bar(img, card.title, H * 0.42, 92, local, 0.06)
-        a = out_cubic((local - 0.22) / 0.2)
+                     out_cubic((local - 0.62) / 0.20))
+        img = _word_bar(img, card.title, H * 0.42, 92, local, SYNC["vendre"] - card.t0)
+        a = out_cubic((local - (SYNC["internet"] - card.t0)) / 0.20)
         if a > 0:
             d = ImageDraw.Draw(img)
-            d.text((W / 2, H * 0.58), card.below, font=R.f_inter(44, "500"),
+            d.text((W / 2, H * 0.57), "sur internet", font=R.f_inter(46, "500"),
                    anchor="mm", fill=(40, 40, 44, int(255 * a)))
-        # deux pastilles qui tombent
-        for i, (lbl, yy, xr) in enumerate((("attirer des clients", 0.63, 0.32),
-                                           ("les convertir", 0.71, 0.68))):
-            p = out_back((local - 0.32 - i * 0.10) / 0.24)
-            if p > 0.02:
-                f = R.f_inter(38, "700")
-                tw = ImageDraw.Draw(Image.new("RGB", (8, 8))).textlength(lbl, font=f) + 46
-                w = int(tw * p)
-                lay = Image.new("RGBA", (int(tw) + 20, 100), (0, 0, 0, 0))
-                dd = ImageDraw.Draw(lay)
-                dd.rounded_rectangle([10, 10, 10 + w, 90], radius=40, fill=(255, 255, 255, 242))
-                dd.text((22, 50), lbl, font=f, fill=(28, 28, 30), anchor="lm")
-                img = img.convert("RGBA")
-                img.alpha_composite(lay, (int(W * xr - tw / 2), int(H * yy)))
-                img = img.convert("RGB")
-        img = _sparkles(img, local, n=10, seed=3)
+        # soulignement rouge qui pousse sous le titre
+        p = out_cubic((local - (SYNC["internet"] - card.t0)) / 0.5)
+        if p > 0:
+            d = ImageDraw.Draw(img)
+            probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+            tw = probe.textlength(card.title, font=R.f_inter(92, "800"))
+            half = tw / 2 + 28
+            d.rounded_rectangle([W / 2 - half * p, H * 0.42 + 74, W / 2 + half * p, H * 0.42 + 84],
+                                radius=5, fill=(193, 18, 28))
+        img = _sparkles(img, local, n=8, seed=3)
 
     elif card.kind == "number":
         img = _label(img, card.above.upper(), H * 0.31, 40, (60, 60, 64),
@@ -359,7 +384,8 @@ def card_frame(card: Card, local: float) -> Image.Image:
     elif card.kind == "strike":
         img = _label(img, card.above.upper(), H * 0.36, 38, (70, 70, 74),
                      out_cubic((local - 0.02) / 0.2))
-        img = _word_bar(img, card.title, H * 0.47, 104, local, 0.05)
+        img = _word_bar(img, card.title, H * 0.47, 104, local,
+                        SYNC["présenter"] - card.t0)
         # trait rouge qui barre le mot
         p = out_cubic((local - 0.30) / 0.22)
         if p > 0:
@@ -378,7 +404,8 @@ def card_frame(card: Card, local: float) -> Image.Image:
     elif card.kind == "arrow":
         img = _label(img, "PLUTÔT", H * 0.30, 40, (60, 60, 64),
                      out_cubic((local - 0.02) / 0.2))
-        img = _word_bar(img, card.title, H * 0.44, 100, local, 0.05)
+        img = _word_bar(img, card.title, H * 0.44, 100, local,
+                        SYNC["problème"] - card.t0)
         # flèche courbe qui descend vers le bas
         p = out_cubic((local - 0.26) / 0.34)
         if p > 0:
@@ -405,55 +432,47 @@ def card_frame(card: Card, local: float) -> Image.Image:
             d.text((W / 2 - 40, H * 0.62), card.below, font=R.f_inter(42, "500"),
                    anchor="mm", fill=(40, 40, 44, int(255 * a)))
 
-    elif card.kind == "check":
-        img = _label(img, "LES PREUVES", H * 0.30, 40, (60, 60, 64),
-                     out_cubic((local - 0.02) / 0.2))
-        img = _word_bar(img, card.title, H * 0.42, 96, local, 0.05)
-        lines = ["témoignages", "résultats concrets", "avis clients"]
-        for i, txt in enumerate(lines):
-            a = out_cubic((local - 0.30 - i * 0.10) / 0.24)
+    elif card.kind == "proof":
+        # titre sur « preuves » (14,99), puis les preuves citées une par une
+        img = _label(img, "CE QUI RASSURÉ", H * 0.27, 38, (60, 60, 64),
+                     out_cubic((local - 0.03) / 0.2))
+        img = _word_bar(img, card.title, H * 0.37, 96, local, SYNC["preuves"] - card.t0)
+
+        items = [
+            ("témoignages", SYNC["témoignages"], "bubble"),
+            ("résultats concrets", SYNC["résultats"], "check"),
+        ]
+        y = H * 0.53
+        for i, (txt, t_word, kind) in enumerate(items):
+            a = out_cubic((local - (t_word - card.t0)) / 0.22)
             if a <= 0:
                 continue
-            y = H * 0.57 + i * 118
+            yy = y + i * 190
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             d = ImageDraw.Draw(lay)
             bx = 150
             p2 = out_back(a)
-            d.rounded_rectangle([bx, y - 34, bx + 68 * p2, y + 34], radius=14,
-                                outline=(193, 18, 28, int(255 * a)), width=6)
-            if a > 0.6:
-                d.line([(bx + 14, y), (bx + 30, y + 16), (bx + 56, y - 18)],
-                       fill=(193, 18, 28, 255), width=8, joint="curve")
-            d.text((bx + 92 + (1 - a) * 30, y), txt, font=R.f_inter(44, "700"),
+            if kind == "check":
+                d.rounded_rectangle([bx, yy - 34, bx + 68 * p2, yy + 34], radius=14,
+                                    outline=(193, 18, 28, int(255 * a)), width=6)
+                if a > 0.6:
+                    d.line([(bx + 14, yy), (bx + 30, yy + 16), (bx + 56, yy - 18)],
+                           fill=(193, 18, 28, 255), width=8, joint="curve")
+            else:
+                bw = int(92 * p2)
+                d.rounded_rectangle([bx, yy - 40, bx + bw, yy + 40], radius=20,
+                                    fill=(255, 255, 255, int(245 * a)))
+                d.polygon([(bx + 16, yy + 40), (bx + 44, yy + 40), (bx + 24, yy + 62)],
+                          fill=(255, 255, 255, int(245 * a)))
+                for k in range(3):
+                    rr = 6 + 2 * math.sin(local * 6 + k)
+                    d.ellipse([bx + 24 + k * 20 - rr, yy - rr,
+                               bx + 24 + k * 20 + rr, yy + rr],
+                              fill=(193, 18, 28, int(220 * a)))
+            d.text((bx + 118, yy), txt, font=R.f_inter(44, "700"),
                    fill=(35, 35, 38, int(255 * a)), anchor="lm")
             img = Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
-
-    elif card.kind == "bubbles":
-        img = _label(img, "LA PREUVE SOCIALE", H * 0.27, 38, (60, 60, 64),
-                     out_cubic((local - 0.02) / 0.2))
-        img = _word_bar(img, card.title, H * 0.37, 88, local, 0.05)
-        for i in range(3):
-            p = out_back((local - 0.24 - i * 0.12) / 0.26)
-            if p <= 0.02:
-                continue
-            w = int(360 * p)
-            h = int(150 * p)
-            x = 90 + (i % 2) * 250 + (i // 2) * 60
-            y = H * 0.52 + i * 150
-            lay = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0))
-            d = ImageDraw.Draw(lay)
-            d.rounded_rectangle([10, 10, 10 + w, 10 + h], radius=28,
-                                fill=(255, 255, 255, 245))
-            d.polygon([(40, 10 + h), (90, 10 + h), (55, 10 + h + 40)],
-                      fill=(255, 255, 255, 245))
-            # trois points « en train d'écrire »
-            for k in range(3):
-                rr = 10 + 4 * math.sin(local * 6 + k)
-                d.ellipse([30 + k * 34 - rr, 10 + h / 2 - rr, 30 + k * 34 + rr, 10 + h / 2 + rr],
-                          fill=(193, 18, 28, 220))
-            base = img.convert("RGBA")
-            base.alpha_composite(lay, (int(x) - 30, int(y) - 50))
-            img = base.convert("RGB")
+        img = _sparkles(img, max(0.0, local - 0.9), n=8, seed=4)
 
     elif card.kind == "shield":
         img = _label(img, "LE DÉCLENCHEUR", H * 0.28, 38, (60, 60, 64),
@@ -473,7 +492,7 @@ def card_frame(card: Card, local: float) -> Image.Image:
                 d.line([(cx - 70, cyy - 6), (cx - 10, cyy + 58), (cx + 92 * q, cyy - 60 * q)],
                        fill=(193, 18, 28, 255), width=16, joint="curve")
             img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
-        img = _word_bar(img, card.title, H * 0.63, 84, local, 0.22)
+        img = _word_bar(img, card.title, H * 0.63, 84, local, 0.06)
         a = out_cubic((local - 0.40) / 0.2)
         if a > 0:
             d = ImageDraw.Draw(img)
@@ -529,7 +548,8 @@ def card_frame(card: Card, local: float) -> Image.Image:
                    anchor="mm", fill=(60, 60, 64, int(255 * a)))
         p2 = out_back((local - 0.34) / 0.26)
         if p2 > 0.05:
-            img = _word_bar(img, card.below.upper(), H * 0.605, 96, local, 0.34)
+            img = _word_bar(img, card.below.upper(), H * 0.605, 96, local,
+                            SYNC["fidèle"] - card.t0)
         # cœurs / étincelles
         img = _sparkles(img, max(0.0, local - 0.4), n=16, seed=9)
     return img

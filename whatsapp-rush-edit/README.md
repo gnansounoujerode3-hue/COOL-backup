@@ -173,19 +173,29 @@ Source : `okok.mp4` (30,55 s · 360×640 · 24 fps). Autre profil que le premier
 | Cadrage | 270×480 → 1080×1920, zoom lent alterné + punch de 3 % à chaque coupe |
 | Étalonnage | contraste +6 %, grain fin, accentuation 62 % |
 
-## Motion design (9 cartons)
+## Motion design synchronisé sur la voix
 
-Chaque carton est un écran papier quadrillé, en fondu croisé, avec son propre pictogramme :
+Chaque carton démarre **une image avant le mot qu'il illustre**, jamais avant, et s'efface
+avant que la personne n'enchaîne sur l'idée suivante. Minutage relevé sur la transcription
+(horodatage par mot) :
 
-1. **hook** 0,35–1,75 s — « TU VEUX VENDRE ? » + pastilles « attirer des clients » / « les convertir »
-2. **01** 6,45–7,75 s — « première chose » + chiffre en relief
-3. **strike** 8,55–9,55 s — « arrête de / PRÉSENTER » barré d'un trait
-4. **arrow** 9,85–10,95 s — « montre plutôt le / PROBLÈME », flèche courbe
-5. **check** 12,65–13,85 s — « PREUVES » + 3 cases qui se cochent
-6. **bubbles** 15,65–16,75 s — « TÉMOIGNAGES » + bulles de messages animées
-7. **shield** 17,95–19,05 s — bouclier qui se dessine + « CONFIANCE / fait vendre »
-8. **calendar** 19,55–20,75 s — grille de jours qui se remplit + « RÉGULARITÉ »
-9. **outro** 22,50–24,20 s — « CLIENTÈLE / FIDÈLE » + étincelles
+| Carton | Plage | Mot déclencheur | Contenu animé |
+|---|---|---|---|
+| hook | 0,12 → 2,95 s | « vendre » 0,78 · « internet » 1,32 | titre + « sur internet » + soulignement |
+| 01 | 6,29 → 8,30 s | « Première chose » 6,35 | chiffre en relief, libellé « arrête de présenter » |
+| strike | 8,50 → 9,62 s | « présenter » 8,55 | mot sur carton + trait qui le barre |
+| arrow | 10,71 → 12,50 s | « problème » 10,77 · « résoudre » 12,01 | mot + flèche courbe |
+| proof | 14,93 → 17,40 s | « preuves » 14,99 · « témoignages » 15,70 · « résultats » 16,78 | chaque preuve s'ajoute **au moment où elle est dite** |
+| shield | 17,90 → 19,72 s | « confiance » 17,96 | bouclier qui se dessine + coche |
+| calendar | 20,72 → 22,16 s | « régulier » 20,78 · « communication » 21,84 | grille de jours qui se remplit |
+| outro | 24,90 → 26,38 s | « clientèle » 25,08 · « fidèle » 25,64 | titre + pastille « FIDÈLE » |
+
+Vérifié image par image sur le rendu final : les cartons apparaissent à 6,4 / 8,6 / 10,8 /
+15,0 / 18,0 / 20,8 / 25,0 s, soit exactement sur les mots correspondants.
+
+> Correction apportée : la première version posait « RÉGULARITÉ » à 19,55 s alors que le mot
+> n'arrive qu'à 20,78 s, et « PREUVES » à 12,65 s alors que le mot est à 14,99 s. Tout est
+> maintenant piloté par la table `SYNC` en tête de `okok_edit.py`.
 
 ## Habillage
 
