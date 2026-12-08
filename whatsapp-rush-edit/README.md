@@ -154,3 +154,48 @@ disponibles hors ligne et versionnées avec le projet.
 ```bash
 STYLE=ref2 python3 whatsapp-rush-edit/motion_edit.py
 ```
+
+---
+
+# Rush 2 — `okok-motion-9x16.mp4`
+
+26,46 s · 1080×1920 · 24 fps · **25,12 Mo** · −14 LUFS / −1,1 dBTP
+
+Source : `okok.mp4` (30,55 s · 360×640 · 24 fps). Autre profil que le premier rush.
+
+## Ce qui a été fait
+
+| Étape | Détail |
+|---|---|
+| Transcription | Whisper small, français, horodatage par mot (9 phrases, 66 mots) |
+| Découpage | silences ramenés à ~0,45 s → 30,55 s devient **26,46 s**, aucun mot coupé |
+| Sous-titre incrusté | la bande rouge d'origine est **sortie du cadre** : recadrage 270×480 pris en haut de l'image, sans `delogo` (qui bavait) |
+| Cadrage | 270×480 → 1080×1920, zoom lent alterné + punch de 3 % à chaque coupe |
+| Étalonnage | contraste +6 %, grain fin, accentuation 62 % |
+
+## Motion design (9 cartons)
+
+Chaque carton est un écran papier quadrillé, en fondu croisé, avec son propre pictogramme :
+
+1. **hook** 0,35–1,75 s — « TU VEUX VENDRE ? » + pastilles « attirer des clients » / « les convertir »
+2. **01** 6,45–7,75 s — « première chose » + chiffre en relief
+3. **strike** 8,55–9,55 s — « arrête de / PRÉSENTER » barré d'un trait
+4. **arrow** 9,85–10,95 s — « montre plutôt le / PROBLÈME », flèche courbe
+5. **check** 12,65–13,85 s — « PREUVES » + 3 cases qui se cochent
+6. **bubbles** 15,65–16,75 s — « TÉMOIGNAGES » + bulles de messages animées
+7. **shield** 17,95–19,05 s — bouclier qui se dessine + « CONFIANCE / fait vendre »
+8. **calendar** 19,55–20,75 s — grille de jours qui se remplit + « RÉGULARITÉ »
+9. **outro** 22,50–24,20 s — « CLIENTÈLE / FIDÈLE » + étincelles
+
+## Habillage
+
+- **sous-titres** à trois couches (petite ligne / mot fort sur carton rouge / script penché),
+  posés à y = 1480 pour ne jamais passer devant la bouche ;
+- **balayage rouge diagonal** de 0,28 s sur chaque coupe de plan ;
+- **étincelles** qui scintillent autour du visage sur les plans visage ;
+- **barre de progression** rouge en bas de l'image ;
+- son nettoyé (dé-bruitage, présence 3 kHz, compression) et normalisé à −14 LUFS.
+
+```bash
+python3 whatsapp-rush-edit/okok_edit.py
+```

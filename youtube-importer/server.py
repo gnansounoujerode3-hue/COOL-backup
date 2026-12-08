@@ -310,6 +310,13 @@ CREATED_VIDEOS_MANIFEST = [
     },
     {
         "group": "motion_films",
+        "title": "Montage rush 2 — Attirer des clients en ligne · motion design complet (9:16 · 9 cartons + sous-titres)",
+        "path": "whatsapp-rush-edit/okok-motion-9x16.mp4",
+        "aspect": "9/16",
+        "default_mb": 25.12,
+    },
+    {
+        "group": "motion_films",
         "title": "Montage rush — Vendre en ligne · style « reference (2) » (9:16 · cartons rouges + cartons papier)",
         "path": "whatsapp-rush-edit/montage-ref2-9x16.mp4",
         "aspect": "9/16",
